@@ -28,3 +28,18 @@ run "phase1_offline_plan" {
     error_message = "Unexpected schedule name."
   }
 }
+
+run "optional_services_offline_plan" {
+  command = plan
+  variables {
+    enable_alerts       = true
+    monthly_budget_usd  = 10
+    enable_remediation  = true
+    remediation_dry_run = true
+    publish_metrics     = true
+  }
+  assert {
+    condition     = module.remediation[0].function_name == "cloudthrift-dev-remediation"
+    error_message = "Unexpected remediation function name."
+  }
+}

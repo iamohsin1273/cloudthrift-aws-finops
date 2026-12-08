@@ -1,0 +1,1 @@
+"""Advisory resource waste analysis."""

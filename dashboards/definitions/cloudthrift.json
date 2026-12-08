@@ -1,0 +1,226 @@
+{
+  "uid": "cloudthrift-real",
+  "title": "CloudThrift \u2014 CloudWatch (real data)",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "description": "Only published CloudThrift metrics. Empty panels mean no data, not zero.",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Previous UTC day spend (USD)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "default",
+          "namespace": "CloudThrift",
+          "metricName": "PreviousDayUSD",
+          "statistic": "Average",
+          "period": "86400",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "dimensions": {},
+          "matchExact": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Month to date through prior UTC day (USD)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "default",
+          "namespace": "CloudThrift",
+          "metricName": "MonthToDateUSD",
+          "statistic": "Average",
+          "period": "86400",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "dimensions": {},
+          "matchExact": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Idle EC2 candidates",
+      "type": "timeseries",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "default",
+          "namespace": "CloudThrift",
+          "metricName": "IdleEC2Candidates",
+          "statistic": "Average",
+          "period": "86400",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "dimensions": {},
+          "matchExact": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Unattached EBS volumes",
+      "type": "timeseries",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "default",
+          "namespace": "CloudThrift",
+          "metricName": "UnattachedEBSVolumes",
+          "statistic": "Average",
+          "period": "86400",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "dimensions": {},
+          "matchExact": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Estimated monthly savings, when all inputs known (USD)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "default",
+          "namespace": "CloudThrift",
+          "metricName": "EstimatedMonthlySavingsUSD",
+          "statistic": "Average",
+          "period": "86400",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "dimensions": {},
+          "matchExact": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Service month to date (USD; optional series)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "cloudwatch",
+        "uid": "cloudwatch"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "region": "default",
+          "namespace": "CloudThrift",
+          "metricName": "ServiceMonthToDateUSD",
+          "statistic": "Average",
+          "period": "86400",
+          "queryMode": "Metrics",
+          "metricQueryType": 0,
+          "dimensions": {
+            "Service": "*"
+          },
+          "matchExact": true
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    }
+  ]
+}

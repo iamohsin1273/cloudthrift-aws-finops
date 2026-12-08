@@ -1,5 +1,7 @@
 # Offline infrastructure plan review
 
+**Historical Phase 1 snapshot:** these saved plans predate Phase 2's additional IAM actions and Lambda environment variables. Regenerate and review a current plan before considering deployment.
+
 These plans were generated on 2026-11-24 by `terraform test -verbose` with the Terraform mock AWS provider and `command = plan`. They use synthetic account ID `123456789012`, the default dev settings, and an example state bucket. They make no AWS API calls, create no cloud resources, and cannot be applied. They do not inspect real account state, existing names, permissions, quotas, regional availability, pricing, or backend access. A real plan with the intended account, backend and final configuration is required before any apply.
 
 - [Bootstrap mock plan](offline-bootstrap-plan.txt): 6 additions for the state bucket, public access block, versioning, encryption, ownership controls and HTTPS-only bucket policy. The example bucket name must be replaced by a unique name.

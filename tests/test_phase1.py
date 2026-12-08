@@ -84,6 +84,7 @@ def test_handler_partial_failure_is_uploaded_then_raises(monkeypatch):
         collector.cost_explorer, "collect", Mock(side_effect=RuntimeError("denied"))
     )
     monkeypatch.setattr(collector.ec2_inventory, "collect", Mock(return_value=[]))
+    monkeypatch.setattr(collector.ebs_inventory, "collect", Mock(return_value=[]))
     save = Mock(return_value="key")
     monkeypatch.setattr(collector, "upload", save)
     with pytest.raises(RuntimeError, match="incomplete"):
@@ -103,5 +104,6 @@ def test_handler_success(monkeypatch):
         Mock(return_value={"start": "2026-11-01", "end_exclusive": "2026-11-23", "days": []}),
     )
     monkeypatch.setattr(collector.ec2_inventory, "collect", Mock(return_value=[]))
+    monkeypatch.setattr(collector.ebs_inventory, "collect", Mock(return_value=[]))
     monkeypatch.setattr(collector, "upload", Mock(return_value="key"))
     assert collector.handler({}, SimpleNamespace(aws_request_id="test"))["status"] == "complete"

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudThrift — demo preview</title>
+<style>
+:root{font-family:Inter,Segoe UI,sans-serif;color:#e8eef9;background:#0b1120}*{box-sizing:border-box}body{margin:0}.shell{max-width:1220px;margin:auto;padding:32px}.banner{background:#3f300e;color:#ffe09a;border:1px solid #755b19;padding:12px 16px;border-radius:10px;font-weight:600}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:28px 0}h1{font-size:30px;margin:5px 0}h2{font-size:17px;margin:0}.muted{color:#99a9c2;font-size:14px}.pill{border:1px solid #38566b;color:#8fe3cd;padding:8px 12px;border-radius:20px;font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card,.panel{background:#121d31;border:1px solid #23324a;border-radius:14px;padding:20px}.label{color:#9fb0c9;font-size:13px}.value{font-size:29px;font-weight:700;margin:12px 0 6px}.content{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:16px}.chart{width:100%;height:220px;margin-top:20px}.axis{stroke:#2c3950;stroke-width:1}.line{fill:none;stroke:#4dd8b2;stroke-width:3}.row{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid #26344a}.bar{height:6px;background:#26344a;border-radius:8px;margin-top:8px}.bar span{display:block;height:100%;background:#4dd8b2;border-radius:8px}.foot{margin-top:24px;line-height:1.6}.tag{color:#f6d085}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main class="shell">
+<div class="banner">DEMO PREVIEW · All numbers and charts on this page are synthetic. No AWS connection.</div>
+<header><div><div class="muted">CLOUDTHRIFT / FINOPS OVERVIEW</div><h1>Spend intelligence</h1><div class="muted">A visual preview of the planned dashboard experience</div></div><span class="pill">Sample data · Illustrative only</span></header>
+<section class="grid" aria-label="Illustrative summary">
+<div class="card"><div class="label">Previous day spend</div><div class="value">$18.40</div><div class="muted">Synthetic example</div></div>
+<div class="card"><div class="label">Month to date</div><div class="value">$412.80</div><div class="muted">Synthetic example</div></div>
+<div class="card"><div class="label">Idle EC2 candidates</div><div class="value">3</div><div class="muted">Requires workload review</div></div>
+<div class="card"><div class="label">Unattached volumes</div><div class="value">2</div><div class="muted">Review retention requirements</div></div>
+</section><section class="content"><div class="panel"><h2>Illustrative daily spend</h2><div class="muted">Example trend · not billing data</div><svg class="chart" viewBox="0 0 640 220" preserveAspectRatio="none" role="img" aria-label="Synthetic spending trend"><path class="axis" d="M0 40H640 M0 100H640 M0 160H640 M0 215H640"/><path class="line" d="M0 160 L70 145 L140 155 L210 100 L280 122 L350 90 L420 110 L490 70 L560 92 L640 55"/></svg><div class="muted">Earlier <span style="float:right">Recent</span></div></div>
+<div class="panel"><h2>Illustrative service mix</h2><div class="muted">Sample month-to-date spend</div><div class="row"><div>Compute<div class="bar"><span style="width:85%"></span></div></div><b>$224</b></div><div class="row"><div>Storage<div class="bar"><span style="width:55%"></span></div></div><b>$120</b></div><div class="row"><div>Other<div class="bar"><span style="width:30%"></span></div></div><b>$68.80</b></div><p class="tag">Estimates and recommendations require review.</p></div></section>
+<p class="muted foot">This preview is not connected to AWS. The separate Grafana dashboard can display published CloudThrift metrics after configuration and explicit AWS deployment approval. No savings or actions are verified here.</p>
+</main></body></html>

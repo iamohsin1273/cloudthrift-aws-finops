@@ -17,9 +17,13 @@ The application uses Python 3.12, Boto3, Terraform, S3, Lambda, EventBridge Sche
 
 ## Status and scope
 
-Implemented: daily service-grouped unblended costs, daily and month-to-date totals through the previous UTC day, multi-region EC2 inventory, partial-failure reporting, a deterministic scheduler report key, and Phase 1 Terraform. Cost Explorer may return estimated and delayed data. Its scope depends on the caller's billing permissions: a management account may see organization data. EC2 inventory is in the caller account and only configured regions. Tags are included in reports and can contain sensitive values; restrict bucket access.
+Implemented locally: daily service-grouped unblended costs, multi-region EC2 inventory, conservative idle EC2 candidates, unattached EBS inventory and advisory recommendations, partial-failure reporting, and Terraform. Cost Explorer may return estimated and delayed data. Its scope depends on the caller's billing permissions: a management account may see organization data. EC2 and EBS inventory are in the caller account and only configured regions. Tags are included in reports and can contain sensitive values; restrict bucket access.
 
-Planned, not implemented: waste detection, EBS inventory, savings, remediation and approvals, Budgets, SNS, DynamoDB, metrics, Grafana, AWS deployment workflows and OIDC. Grafana is not available yet. See [progress](docs/implementation-progress.md).
+Available locally: a [synthetic dashboard preview](dashboards/demo-preview.html), optional Grafana configuration and metrics publisher, an optional alerts/budget module, and a guarded dry-run remediation implementation. These are not deployed or verified against AWS. See [dashboard setup](dashboards/README.md), [remediation safeguards](docs/remediation.md), [CI deployment](docs/ci-deployment.md), and [progress](docs/implementation-progress.md).
+
+Still incomplete: scheduled remediation and an independent approval-creation workflow; budget and automation panels; verified savings; live AWS/Grafana testing and a security audit. No deployment or repository configuration has been performed.
+
+Idle findings require a seven-day window by default, at least 80% overlapping hourly CPU and network samples, and low observed peaks. Production, critical, exempt, and Auto Scaling-tagged instances are excluded. Launch age does not prove continuous uptime, and insufficient data is not proof of idleness. No resource is changed. Configure `idle_rules` and optional `ebs_monthly_gib_rates_usd` in Terraform; no default price is assumed. For example, `ebs_monthly_gib_rates_usd = { "ap-south-1" = { gp3 = 0.10 } }` is a **hypothetical** input, not a current AWS price. Without rates, savings are unknown. EC2 savings remain unknown in the deployed collector because no hourly price or shutdown schedule is configured. Estimates are not verified savings.
 
 ## Local development
 

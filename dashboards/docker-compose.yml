@@ -1,0 +1,15 @@
+services:
+  grafana:
+    image: grafana/grafana:11.6.1
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SECURITY_ADMIN_USER: "admin"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD before starting Grafana}"
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./definitions:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+volumes:
+  grafana_data:

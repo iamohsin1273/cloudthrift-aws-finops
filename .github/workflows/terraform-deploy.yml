@@ -1,0 +1,126 @@
+name: Reviewed Terraform plan and apply
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Request apply after protected-environment approval
+        required: true
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: cloudthrift-dev-deployment
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: aws-plan
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      plan_sha256: ${{ steps.hash.outputs.plan_sha256 }}
+      package_sha256: ${{ steps.hash.outputs.package_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.13.3'
+      - name: Build deterministic Lambda package
+        run: python scripts/package_lambda.py
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+      - name: Initialize remote state and create plan
+        env:
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          STATE_KEY: ${{ vars.TF_STATE_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+        run: |
+          set -euo pipefail
+          test -n "$STATE_BUCKET" && test -n "$STATE_KEY" && test -n "$AWS_REGION"
+          terraform -chdir=terraform/environments/dev init -input=false -lockfile=readonly \
+            -backend-config="bucket=$STATE_BUCKET" -backend-config="key=$STATE_KEY" \
+            -backend-config="region=$AWS_REGION" -backend-config="use_lockfile=true"
+          terraform -chdir=terraform/environments/dev plan -input=false -out=cloudthrift.tfplan > "$RUNNER_TEMP/plan.log"
+          terraform -chdir=terraform/environments/dev show -no-color cloudthrift.tfplan > "$RUNNER_TEMP/plan.txt"
+      - id: hash
+        run: |
+          echo "plan_sha256=$(sha256sum terraform/environments/dev/cloudthrift.tfplan | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "package_sha256=$(sha256sum build/cloudthrift.zip | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            terraform/environments/dev/cloudthrift.tfplan
+            build/cloudthrift.zip
+            ${{ runner.temp }}/plan.txt
+          retention-days: 1
+          if-no-files-found: error
+  apply:
+    if: inputs.apply && github.ref == 'refs/heads/main'
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: aws-apply
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    steps:
+      - name: Fail closed if environment has no required reviewers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPOSITORY/environments/aws-apply" | \
+            jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))' > /dev/null
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.13.3'
+      - uses: actions/download-artifact@v4
+        with:
+          name: reviewed-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reviewed
+      - name: Verify the exact plan and package
+        env:
+          PLAN_SHA: ${{ needs.plan.outputs.plan_sha256 }}
+          PACKAGE_SHA: ${{ needs.plan.outputs.package_sha256 }}
+        run: |
+          set -euo pipefail
+          plan=$(find "$RUNNER_TEMP/reviewed" -name cloudthrift.tfplan -type f -print -quit)
+          package=$(find "$RUNNER_TEMP/reviewed" -name cloudthrift.zip -type f -print -quit)
+          test -n "$plan" && test -n "$package"
+          echo "$PLAN_SHA  $plan" | sha256sum -c -
+          echo "$PACKAGE_SHA  $package" | sha256sum -c -
+          mkdir -p build
+          cp "$package" build/cloudthrift.zip
+          cp "$plan" terraform/environments/dev/cloudthrift.tfplan
+      - name: Block destructive changes
+        run: |
+          set -euo pipefail
+          terraform -chdir=terraform/environments/dev init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=terraform/environments/dev show -json cloudthrift.tfplan | \
+            jq -e 'all(.resource_changes[]?; (.change.actions | index("delete") | not))' > /dev/null
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+      - name: Apply reviewed plan
+        env:
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          STATE_KEY: ${{ vars.TF_STATE_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          set -euo pipefail
+          test -n "$STATE_BUCKET" && test -n "$STATE_KEY" && test -n "$AWS_REGION"
+          terraform -chdir=terraform/environments/dev init -input=false -lockfile=readonly \
+            -backend-config="bucket=$STATE_BUCKET" -backend-config="key=$STATE_KEY" \
+            -backend-config="region=$AWS_REGION" -backend-config="use_lockfile=true"
+          terraform -chdir=terraform/environments/dev apply -input=false cloudthrift.tfplan
